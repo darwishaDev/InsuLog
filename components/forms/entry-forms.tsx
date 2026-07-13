@@ -7,8 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useApp } from '@/lib/app-context';
-import { supabase } from '@/lib/supabase';
-import { localTimezone } from '@/lib/data';
+import { localTimezone, saveRecord } from '@/lib/data';
 import { toDatetimeLocal } from '@/lib/format';
 import { parseDecimal } from '@/lib/domain/decimal';
 import { toMgdl, fromMgdl, type GlucoseUnit } from '@/lib/domain/units';
@@ -47,15 +46,16 @@ function useSubmit() {
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  async function run(fn: () => PromiseLike<{ error: unknown }>, onSaved: () => void) {
+  async function run(fn: () => Promise<void>, onSaved: () => void) {
     setSaving(true);
     setSubmitError(null);
-    const { error } = await fn();
-    setSaving(false);
-    if (error) {
-      setSubmitError(t.common.error);
-    } else {
+    try {
+      await fn();
       onSaved();
+    } catch {
+      setSubmitError(t.common.error);
+    } finally {
+      setSaving(false);
     }
   }
   return { saving, submitError, run };
@@ -139,10 +139,7 @@ export function GlucoseForm({ existing, onSaved, onCancel }: FormProps<GlucoseEn
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('glucose_entries').update(payload).eq('id', existing.id)
-          : supabase.from('glucose_entries').insert(payload),
+      () => saveRecord('glucose_entries', payload, existing?.id),
       onSaved
     );
   }
@@ -225,10 +222,7 @@ export function InsulinForm({ existing, onSaved, onCancel }: FormProps<InsulinEn
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('insulin_entries').update(payload).eq('id', existing.id)
-          : supabase.from('insulin_entries').insert(payload),
+      () => saveRecord('insulin_entries', payload, existing?.id),
       onSaved
     );
   }
@@ -344,10 +338,7 @@ export function ExerciseForm({ existing, onSaved, onCancel }: FormProps<Exercise
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('exercise_entries').update(payload).eq('id', existing.id)
-          : supabase.from('exercise_entries').insert(payload),
+      () => saveRecord('exercise_entries', payload, existing?.id),
       onSaved
     );
   }
@@ -444,10 +435,7 @@ export function KetoneForm({ existing, onSaved, onCancel }: FormProps<KetoneEntr
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('ketone_entries').update(payload).eq('id', existing.id)
-          : supabase.from('ketone_entries').insert(payload),
+      () => saveRecord('ketone_entries', payload, existing?.id),
       onSaved
     );
   }
@@ -553,10 +541,7 @@ export function HealthEventForm({ existing, onSaved, onCancel }: FormProps<Healt
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('health_events').update(payload).eq('id', existing.id)
-          : supabase.from('health_events').insert(payload),
+      () => saveRecord('health_events', payload, existing?.id),
       onSaved
     );
   }
@@ -648,10 +633,7 @@ export function NoteForm({ existing, onSaved, onCancel }: FormProps<NoteEntry>) 
       updated_at: new Date().toISOString(),
     };
     await run(
-      () =>
-        existing
-          ? supabase.from('notes').update(payload).eq('id', existing.id)
-          : supabase.from('notes').insert(payload),
+      () => saveRecord('notes', payload, existing?.id),
       onSaved
     );
   }

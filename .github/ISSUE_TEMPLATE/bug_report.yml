@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in InsuLog is not working correctly
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. **Never include real health data** —
+        use fictional values (e.g. glucose 100, insulin 10 units) when
+        describing the problem. For security vulnerabilities, do NOT open an
+        issue; follow [SECURITY.md](../../blob/main/SECURITY.md) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+      placeholder: When I saved a glucose entry of 100 mg/dL, the timeline showed…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to the Day view
+        2. Tap "Add" → "Glucose"
+        3. Enter 100 and save
+        4. See error
+    validations:
+      required: true
+  - type: dropdown
+    id: storage-mode
+    attributes:
+      label: Storage mode
+      options:
+        - Local-only (default)
+        - Cloud sync (signed in)
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options:
+        - English
+        - Arabic (العربية)
+        - Both / either
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: e.g. Firefox 128 on Android 15, Safari 18 on macOS
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console errors or screenshots
+      description: Screenshots must contain only fictional data.
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: This report contains no real health data or personal information.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true

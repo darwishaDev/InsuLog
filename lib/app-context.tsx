@@ -8,10 +8,12 @@ import {
   useCallback,
   type ReactNode,
 } from 'react';
-import { supabase } from './supabase';
 import { en, type Dictionary } from './i18n/en';
 import { ar } from './i18n/ar';
 import { DISCLAIMER_EN, DISCLAIMER_AR } from './config';
+import { getDataMode, getRepository, setDataMode as persistDataMode } from './repository';
+import { isCloudConfigured, type DataMode } from './env';
+import { getSupabase } from './supabase';
 import type { UserPreferences } from './types';
 
 interface AppContextValue {
@@ -25,6 +27,8 @@ interface AppContextValue {
   updatePrefs: (patch: Partial<UserPreferences>) => Promise<void>;
   refreshKey: number;
   bumpRefresh: () => void;
+  dataMode: DataMode;
+  changeDataMode: (mode: DataMode) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -34,58 +38,68 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [dataMode, setDataMode] = useState<DataMode>('local');
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase
-        .from('user_preferences')
-        .select('*')
-        .order('created_at', { ascending: true })
-        .limit(1)
-        .maybeSingle();
-      if (cancelled) return;
-      if (error) {
-        setLoadError(true);
-        setLoading(false);
-        return;
+      let mode = getDataMode();
+      if (mode === 'cloud') {
+        // Cloud mode requires configuration AND a signed-in session;
+        // otherwise fall back to local so health data is never sent anonymously.
+        let hasSession = false;
+        if (isCloudConfigured()) {
+          try {
+            const { data } = await getSupabase().auth.getSession();
+            hasSession = Boolean(data.session);
+          } catch {
+            hasSession = false;
+          }
+        }
+        if (!hasSession) {
+          mode = 'local';
+          persistDataMode('local');
+        }
       }
-      if (data) {
-        setPrefs(data as UserPreferences);
-        setLoading(false);
-        return;
-      }
-      const { data: created, error: insertError } = await supabase
-        .from('user_preferences')
-        .insert({})
-        .select()
-        .maybeSingle();
       if (cancelled) return;
-      if (insertError || !created) {
+      setDataMode(mode);
+      try {
+        const loaded = await getRepository().ensurePreferences();
+        if (cancelled) return;
+        setPrefs(loaded);
+      } catch {
+        if (cancelled) return;
         setLoadError(true);
-      } else {
-        setPrefs(created as UserPreferences);
       }
       setLoading(false);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   const updatePrefs = useCallback(
     async (patch: Partial<UserPreferences>) => {
       if (!prefs) return;
       const next = { ...prefs, ...patch };
       setPrefs(next);
-      const { error } = await supabase
-        .from('user_preferences')
-        .update({ ...patch, updated_at: new Date().toISOString() })
-        .eq('id', prefs.id);
-      if (error) setPrefs(prefs);
+      try {
+        await getRepository().updatePreferences(prefs.id, patch);
+      } catch {
+        setPrefs(prefs);
+      }
     },
     [prefs]
   );
+
+  const changeDataMode = useCallback((mode: DataMode) => {
+    persistDataMode(mode);
+    setDataMode(mode);
+    setPrefs(null);
+    setLoading(true);
+    setLoadError(false);
+    setRefreshKey((k) => k + 1);
+  }, []);
 
   const lang = prefs?.language ?? 'en';
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -110,6 +124,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updatePrefs,
         refreshKey,
         bumpRefresh,
+        dataMode,
+        changeDataMode,
       }}
     >
       {children}

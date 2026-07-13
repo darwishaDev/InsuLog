@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or discussion
+    url: https://github.com/InsuLog/insulog/discussions
+    about: Ask usage questions or discuss ideas with the community.
+  - name: Security vulnerability
+    url: https://github.com/InsuLog/insulog/security/advisories/new
+    about: Report security issues privately — never in a public issue.
+  - name: Medical questions
+    url: https://github.com/InsuLog/insulog/blob/main/SUPPORT.md
+    about: InsuLog maintainers cannot give medical advice. Contact your care team.

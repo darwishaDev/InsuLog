@@ -344,9 +344,42 @@ export const en = {
     about: 'About',
     dataPrivacy: 'Data and privacy',
     dataPrivacyBody:
-      'Your records are stored in your private project database. No analytics, advertising trackers, or marketing pixels are included. Your real name, date of birth, and address are never requested.',
+      'By default your records are stored only on this device (local-only mode). Optional account sync stores them in a private, access-controlled database. No analytics, advertising trackers, or marketing pixels are included. Your real name, date of birth, and address are never requested.',
     disclaimerTitle: 'Disclaimer',
     redoOnboarding: 'Run setup again',
+  },
+  sync: {
+    title: 'Storage and sync',
+    currentMode: 'Storage mode',
+    localMode: 'Local-only (this device)',
+    cloudMode: 'Account sync',
+    localBody:
+      'Records are stored only in this browser (IndexedDB). Nothing is sent to a server. Clearing browser data will remove your records \u2014 download a backup first.',
+    cloudBody:
+      'Records are stored in a private account protected by row-level security. Only your signed-in account can read them.',
+    notConfigured:
+      'Cloud sync is not configured for this deployment. Local-only mode remains fully available.',
+    email: 'Email',
+    password: 'Password',
+    signIn: 'Sign in',
+    signUp: 'Create account',
+    signOut: 'Sign out and use local-only mode',
+    signedInAs: 'Signed in as',
+    authError: 'Sign-in failed. Please check your email and password.',
+    signUpError: 'Could not create the account. It may already exist.',
+    switchNote:
+      'Switching modes does not move existing records automatically. Use backup export and restore to transfer records between modes.',
+    demoWarning:
+      'Do not enter real health information into a public demonstration deployment. Use fictional data only.',
+  },
+  backup: {
+    title: 'Backup',
+    body:
+      'A backup contains every record in the current storage mode as a single JSON file. Keep it somewhere safe \u2014 the file itself is not encrypted.',
+    export: 'Download backup (JSON)',
+    restore: 'Restore backup',
+    restored: 'Backup restored.',
+    restoreError: 'That file is not a valid InsuLog backup.',
   },
   onboarding: {
     welcome: 'Welcome',

@@ -1,6 +1,6 @@
 export const APP_CONFIG = {
-  name: 'Open Diabetes Logbook',
-  shortName: 'ODL',
+  name: 'InsuLog',
+  shortName: 'InsuLog',
   version: '0.1.0',
 } as const;
 

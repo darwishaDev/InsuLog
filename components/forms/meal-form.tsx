@@ -13,8 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useApp } from '@/lib/app-context';
-import { supabase } from '@/lib/supabase';
-import { localTimezone } from '@/lib/data';
+import { insertSavedFoods, listSavedFoods, localTimezone, saveMeal } from '@/lib/data';
 import { toDatetimeLocal } from '@/lib/format';
 import { parseDecimal, sumDecimal } from '@/lib/domain/decimal';
 import { occurredAtSchema, requiredText } from '@/lib/validation';
@@ -113,12 +112,9 @@ export function MealForm({
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase
-      .from('saved_foods')
-      .select('*')
-      .is('deleted_at', null)
-      .order('name')
-      .then(({ data }) => setSavedFoods((data as SavedFood[]) ?? []));
+    listSavedFoods()
+      .then(setSavedFoods)
+      .catch(() => setSavedFoods([]));
   }, []);
 
   const totals = {
@@ -185,7 +181,6 @@ export function MealForm({
     setSaving(true);
     setSubmitError(null);
     try {
-      let mealId: string;
       const mealPayload = {
         occurred_at: date.toISOString(),
         timezone: localTimezone(),
@@ -195,28 +190,9 @@ export function MealForm({
         notes: notes.trim() || null,
         updated_at: new Date().toISOString(),
       };
-      if (existing && !duplicate) {
-        const { error } = await supabase.from('meals').update(mealPayload).eq('id', existing.id);
-        if (error) throw error;
-        mealId = existing.id;
-        const { error: delError } = await supabase
-          .from('meal_items')
-          .delete()
-          .eq('meal_id', mealId);
-        if (delError) throw delError;
-      } else {
-        const { data, error } = await supabase
-          .from('meals')
-          .insert(mealPayload)
-          .select('id')
-          .maybeSingle();
-        if (error || !data) throw error ?? new Error('insert failed');
-        mealId = data.id;
-      }
-
-      const { error: itemsError } = await supabase.from('meal_items').insert(
+      await saveMeal(
+        mealPayload,
         validItems.map((i) => ({
-          meal_id: mealId,
           name: i.name.trim(),
           quantity: num(i.quantity) || 1,
           unit: i.unit,
@@ -227,13 +203,13 @@ export function MealForm({
           sugar_g: num(i.sugar),
           calories: num(i.calories),
           data_source: i.dataSource,
-        }))
+        })),
+        existing && !duplicate ? existing.id : undefined
       );
-      if (itemsError) throw itemsError;
 
       const toSave = validItems.filter((i) => i.saveAsFood);
       if (toSave.length) {
-        await supabase.from('saved_foods').insert(
+        await insertSavedFoods(
           toSave.map((i) => ({
             name: i.name.trim(),
             serving_quantity: num(i.quantity) || 1,

@@ -2,7 +2,7 @@
 
 ## Intended use
 
-Open Diabetes Logbook is a personal record-keeping and reporting tool for people with diabetes who take insulin, and for parents or caregivers who manage insulin records. It stores what the user chooses to record and presents descriptive summaries of those records.
+InsuLog is a personal record-keeping and reporting tool for people with diabetes who take insulin, and for parents or caregivers who manage insulin records. It stores what the user chooses to record and presents descriptive summaries of those records.
 
 ## Prohibited use
 

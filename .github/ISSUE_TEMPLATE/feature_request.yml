@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest an improvement to InsuLog
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before suggesting, please note the project's hard boundary:
+        **InsuLog will never recommend, calculate, or adjust insulin doses.**
+        Requests for bolus calculators, dose titration, insulin-on-board, or
+        treatment suggestions are out of scope and will be closed. See
+        [SAFETY.md](../../blob/main/SAFETY.md) and
+        [ROADMAP.md](../../blob/main/ROADMAP.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation where the current app falls short.
+      placeholder: When I review a week of records, I can't…
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would you like InsuLog to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today, or other ways this could work.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Logging / entry forms
+        - Day timeline
+        - Reports and charts
+        - Export / backup
+        - Storage modes / sync
+        - Language / RTL / accessibility
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: This request does not involve recommending, calculating, or adjusting insulin doses.
+          required: true
+        - label: I searched existing issues and this has not been requested before.
+          required: true

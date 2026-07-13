@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useApp } from '@/lib/app-context';
+import { SyncSettings } from '@/components/sync-settings';
 import { APP_CONFIG } from '@/lib/config';
 import { parseDecimal } from '@/lib/domain/decimal';
 import type { GlucoseUnit } from '@/lib/domain/units';
@@ -181,6 +182,8 @@ export default function SettingsPage() {
           <p className="text-xs text-muted-foreground">{t.settings.remindersNote}</p>
         </CardContent>
       </Card>
+
+      <SyncSettings />
 
       <Card>
         <CardHeader className="pb-3">
